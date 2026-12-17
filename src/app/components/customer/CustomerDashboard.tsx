@@ -21,7 +21,7 @@ import {
 import Layout from "../Layout";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
-import { CardSkeleton, DetailSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { Badge } from "../ui/badge";
 import {
@@ -146,6 +146,119 @@ function formatUploadDate(dateStr?: string): string {
     hour: "numeric",
     minute: "2-digit",
   })}`;
+}
+
+// Loading placeholder laid out like the real dashboard: three stat cards, the
+// two-thirds Current Order card beside the one-third Recent Orders list, then
+// the Recent Files card, so server data fills the same boxes.
+function CustomerDashboardSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading your dashboard"
+      className="space-y-4 sm:space-y-5"
+    >
+      <span className="sr-only">Loading your dashboard…</span>
+
+      {/* Summary cards */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Card key={i} className="p-3 sm:p-5 border border-gray-100 bg-white">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Skeleton className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl shrink-0" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Skeleton className="h-6 w-12 rounded-md" />
+                <Skeleton className="h-3 w-full max-w-[110px] rounded-full" />
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      {/* Current Order + Recent Orders */}
+      <div className="grid grid-cols-1 @min-[900px]:grid-cols-3 gap-4 sm:gap-6">
+        <div className="lg:col-span-2">
+          <Card className="border border-gray-300 sm:border-gray-200 bg-white flex flex-col gap-0">
+            <div className="px-4 sm:px-6 py-4 border-b border-gray-300">
+              <Skeleton className="h-5 w-36 rounded-full" />
+            </div>
+            <div className="p-4 sm:p-6 flex flex-col">
+              <Skeleton className="h-4 w-28 rounded-full" />
+              <Skeleton className="mt-2 h-3.5 w-40 rounded-full" />
+              <Skeleton className="mt-1.5 h-3 w-52 rounded-full" />
+
+              {/* Progress timeline: five nodes with connectors */}
+              <div className="mt-5 mb-5 flex items-center justify-between">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <React.Fragment key={i}>
+                    <div className="flex flex-col items-center gap-1.5">
+                      <Skeleton className="h-7 w-7 sm:h-8 sm:w-8 rounded-full" />
+                      <Skeleton className="h-2.5 w-12 rounded-full" />
+                    </div>
+                    {i < 4 && <Skeleton className="flex-1 h-0.5 mx-1 sm:mx-2 -mt-4 rounded-full" />}
+                  </React.Fragment>
+                ))}
+              </div>
+
+              <Skeleton className="h-3.5 w-3/4 rounded-full" />
+              <Skeleton className="mt-4 h-10 w-40 rounded-xl" />
+            </div>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-1">
+          <Card className="border border-gray-300 sm:border-gray-200 bg-white h-full flex flex-col gap-0">
+            <div className="px-4 sm:px-5 py-4 border-b border-gray-300 flex items-center justify-between">
+              <Skeleton className="h-5 w-32 rounded-full" />
+              <Skeleton className="h-3 w-12 rounded-full" />
+            </div>
+            <div className="flex-1 divide-y divide-gray-200">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="h-4 w-20 rounded-full" />
+                      <Skeleton className="h-4 w-16 rounded-full" />
+                    </div>
+                    <Skeleton className="h-3 w-2/3 rounded-full" />
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="h-3 w-16 rounded-full" />
+                      <Skeleton className="h-3 w-12 rounded-full" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-4 w-4 rounded-md shrink-0" />
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* Recent Files */}
+      <Card className="border border-gray-300 sm:border-gray-200 bg-white">
+        <div className="px-4 sm:px-6 py-4 border-b border-gray-300 sm:border-gray-200 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-5 w-28 rounded-full" />
+            <Skeleton className="h-3 w-20 rounded-full" />
+          </div>
+          <Skeleton className="h-3 w-12 rounded-full" />
+        </div>
+        <div className="divide-y divide-gray-200">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="px-4 sm:px-6 py-3 flex items-center gap-3">
+              <Skeleton className="h-9 w-9 rounded-lg shrink-0" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-1/2 rounded-full" />
+                <Skeleton className="h-3 w-1/3 rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
 }
 
 export default function CustomerDashboard() {
@@ -333,10 +446,7 @@ export default function CustomerDashboard() {
 
         {/* Summary Cards */}
         {hydrating ? (
-          <div className="space-y-4">
-            <CardSkeleton cards={3} columns={3} label="Loading your dashboard" />
-            <DetailSkeleton blocks={2} />
-          </div>
+          <CustomerDashboardSkeleton />
         ) : (
         <>
         <div className="grid grid-cols-3 gap-2 sm:gap-4">

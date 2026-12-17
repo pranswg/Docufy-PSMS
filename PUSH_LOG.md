@@ -1678,3 +1678,14 @@ New entries are added at the bottom, below the most recent one, so the log reads
 - Skeleton placeholders now shimmer: a light band sweeps left to right across the bar instead of a flat blink, and falls back to a still bar when the system asks for reduced motion.
 - Pushed to `frontend-dev` only; `deployment` was not updated.
 - Typecheck and production build pass. Hydration is fast, so the loading state was not eyeballed in a browser.
+
+## 2026-12-17 - Prans (2:57 PM PHT)
+
+- Rebuilt the remaining page loading skeletons so placeholders sit where the real cards, tables and forms will appear, not a generic grid.
+- Table pages now mirror their real blue header row, column count and row cells: Unified Orders, Payment Verification, My Orders, Inventory, Staff, Audit Trail, Pickup Monitoring, Unclaimed Orders, Unclaimed Late Pickups and Unclaimed Restrictions. Fixed wrong column counts on the way (Inventory and Staff drew 6 columns for 7-column tables; Payment Methods showed a table skeleton for a card grid).
+- Card, list and form pages got layout-matched placeholders too: Customer Dashboard, Order Tracking, customer Payment Verification, Down Payment Method, Pricing Management, Payment Methods Management, Clock-In and Timesheet summary cards, Notifications feed, Job Board, Job Board Management (and the admin StaffProfile copy), Terms and Privacy editor, Landing Page editor and the Job Application form.
+- Loading is announced to screen readers only; the visible "Loading..." banner is gone from every skeleton.
+- Left the untracked mockups and screenshots out of this commit; they are not part of this work.
+- Rebased onto this repo's `frontend-dev` so the report-export commit (`826da1f5`) sits ahead of the skeleton work; the merge conflicts in Admin Dashboard and Unified Payment Verification were resolved keeping both the report-export and skeleton imports.
+- Pushed to `frontend-dev` only; `deployment` was not updated.
+- Typecheck and production build pass. Hydration is fast, so the loading states were not eyeballed in a browser.

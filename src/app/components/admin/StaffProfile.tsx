@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import Layout from "../Layout";
 import { Card } from "../ui/card";
-import { CardSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -50,6 +50,69 @@ import { todayPHTKey } from "../../utils/pht";
 import { notificationStore } from "../../utils/notificationStore";
 
 const menuItems = adminMenuItems;
+
+function JobPostingsSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading job postings" className="grid grid-cols-1 gap-6">
+      <span className="sr-only">Loading job postings…</span>
+      {Array.from({ length: 3 }).map((_, i) => (
+        <Card key={i} className="p-6 bg-white shadow-sm">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <div className="mb-3 flex items-center gap-3">
+                <Skeleton className="h-6 w-48 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
+              <div className="mb-4 space-y-1.5">
+                <Skeleton className="h-4 w-full rounded-full" />
+                <Skeleton className="h-4 w-2/3 rounded-full" />
+              </div>
+              <div className="flex items-center gap-6">
+                <Skeleton className="h-4 w-24 rounded-full" />
+                <Skeleton className="h-4 w-28 rounded-full" />
+                <Skeleton className="h-4 w-20 rounded-full" />
+              </div>
+            </div>
+            <div className="ml-6 flex items-center gap-2">
+              <Skeleton className="h-8 w-32 rounded-lg" />
+              <Skeleton className="h-8 w-20 rounded-lg" />
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function ApplicantsSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading applicants" className="space-y-4">
+      <span className="sr-only">Loading applicants…</span>
+      <div className="divide-y rounded-lg border bg-white">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1 space-y-1.5">
+                <div className="flex items-baseline gap-2">
+                  <Skeleton className="h-5 w-24 rounded-full" />
+                  <Skeleton className="h-5 w-24 rounded-full" />
+                </div>
+                <Skeleton className="h-3.5 w-40 rounded-full" />
+                <Skeleton className="h-3.5 w-28 rounded-full" />
+                <Skeleton className="h-3 w-32 rounded-full" />
+              </div>
+              <Skeleton className="h-5 w-24 rounded-full" />
+            </div>
+            <div className="mt-4">
+              <Skeleton className="h-9 w-full rounded-lg" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function JobBoardManagement() {
   const hydrating = useHydrating();
@@ -382,7 +445,7 @@ export default function JobBoardManagement() {
           </div>
 
           {/* Job Listings */}
-          {hydrating && <CardSkeleton cards={3} columns={1} label="Loading job postings" />}
+          {hydrating && <JobPostingsSkeleton />}
           <div className={hydrating ? "hidden" : "grid grid-cols-1 gap-6"}>
             {jobs.filter(job => job.status === jobFilter).map((job) => (
               <Card
@@ -484,7 +547,7 @@ export default function JobBoardManagement() {
             </div>
           </div>
 
-          {hydrating && <CardSkeleton cards={2} columns={1} label="Loading applicants" />}
+          {hydrating && <ApplicantsSkeleton />}
           <div className={hydrating ? "hidden" : "space-y-4"}>
             {selectedJob?.applicants && selectedJob.applicants.length > 0 ? (
               <div className="border rounded-lg bg-white divide-y">

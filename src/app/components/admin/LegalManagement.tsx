@@ -26,7 +26,7 @@ import {
   type LegalSection,
 } from "../../utils/legalContentStore";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { DetailSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import LegalPolicyDialog from "../shared/LegalPolicyDialog";
 
@@ -166,6 +166,58 @@ function PolicyCard({
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+function LegalPoliciesSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading policies"
+      className="grid grid-cols-1 lg:grid-cols-2 gap-5"
+    >
+      <span className="sr-only">Loading policies…</span>
+      {Array.from({ length: 2 }).map((_, card) => (
+        <div key={card} className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div>
+              <Skeleton className="h-4 w-36 rounded-full" />
+              <Skeleton className="mt-1.5 h-3.5 w-56 rounded-full" />
+            </div>
+          </div>
+          <div className="space-y-4 px-5 py-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[0, 1].map((i) => (
+                <div key={i}>
+                  <Skeleton className="h-3.5 w-16 rounded-full" />
+                  <Skeleton className="mt-1.5 h-10 w-full rounded-md" />
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-3.5 w-16 rounded-full" />
+              <Skeleton className="h-8 w-28 rounded-md" />
+            </div>
+            <div className="space-y-3">
+              {[0, 1].map((i) => (
+                <div key={i} className="rounded-lg border border-slate-100 p-3 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-6 w-6 shrink-0 rounded-full" />
+                    <Skeleton className="h-9 flex-1 rounded-md" />
+                    <Skeleton className="h-7 w-7 shrink-0 rounded-md" />
+                    <Skeleton className="h-7 w-7 shrink-0 rounded-md" />
+                    <Skeleton className="h-7 w-7 shrink-0 rounded-md" />
+                  </div>
+                  <Skeleton className="h-24 w-full rounded-md" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -312,7 +364,7 @@ export default function LegalManagement() {
           </div>
         </div>
 
-        {hydrating && <DetailSkeleton blocks={2} label="Loading policies" />}
+        {hydrating && <LegalPoliciesSkeleton />}
         <div className={hydrating ? "hidden" : "grid grid-cols-1 lg:grid-cols-2 gap-5"}>
           <PolicyCard
             heading="Terms & Conditions"

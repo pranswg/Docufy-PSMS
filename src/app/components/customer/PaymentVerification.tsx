@@ -24,7 +24,7 @@ import {
 import { toast } from "sonner";
 import Layout from "../Layout";
 import { Card } from "../ui/card";
-import { DetailSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -194,6 +194,69 @@ const menuItems = [
     icon: <Briefcase className="w-5 h-5" />,
   },
 ];
+
+// Loading placeholder laid out like the payment page: heading, the status
+// card, the order/payment summary card, and the Submit Payment Reference form
+// (input, proof upload box, submit button).
+function PaymentVerificationSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading your order"
+      className="mx-auto max-w-3xl space-y-4"
+    >
+      <span className="sr-only">Loading your order…</span>
+
+      <div>
+        <Skeleton className="h-8 w-64 rounded-full" />
+        <Skeleton className="mt-2 h-4 w-40 rounded-full" />
+      </div>
+
+      {/* Status card */}
+      <Card className="p-6 bg-white shadow-sm border border-blue-200">
+        <div className="flex items-start gap-3">
+          <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-48 rounded-full" />
+            <Skeleton className="h-3.5 w-full rounded-full" />
+            <Skeleton className="h-3.5 w-2/3 rounded-full" />
+          </div>
+        </div>
+      </Card>
+
+      {/* Summary card */}
+      <Card className="p-6 bg-white shadow-sm">
+        <Skeleton className="h-5 w-40 rounded-full" />
+        <div className="mt-4 space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex items-center justify-between gap-4">
+              <Skeleton className="h-3.5 w-28 rounded-full" />
+              <Skeleton className="h-3.5 w-20 rounded-full" />
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Submit Payment Reference form */}
+      <Card className="p-6 bg-white shadow-sm">
+        <Skeleton className="h-5 w-48 rounded-full" />
+        <div className="mt-4 space-y-4">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3 w-32 rounded-full" />
+            <Skeleton className="h-11 w-full rounded-lg" />
+          </div>
+          <div className="space-y-1.5">
+            <Skeleton className="h-3 w-32 rounded-full" />
+            <Skeleton className="h-28 w-full rounded-xl" />
+          </div>
+          <Skeleton className="h-11 w-full rounded-xl" />
+        </div>
+      </Card>
+    </div>
+  );
+}
 
 export default function PaymentVerification() {
   const hydrating = useHydrating();
@@ -639,11 +702,7 @@ export default function PaymentVerification() {
       backButtonPath="/customer/new-request"
       hideMobileBackButton
     >
-      {hydrating && (
-        <div className="mx-auto max-w-3xl">
-          <DetailSkeleton blocks={3} label="Loading your order" />
-        </div>
-      )}
+      {hydrating && <PaymentVerificationSkeleton />}
       <div className={hydrating ? "hidden" : "max-w-3xl mx-auto space-y-4"}>
         {/* Back to previous step (returns to the resumed print request) */}
         <button

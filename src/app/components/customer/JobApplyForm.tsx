@@ -20,7 +20,7 @@ import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
 import { ZoomSafeDropdown } from "../ui/zoom-safe-dropdown";
 import { PersonAvatar } from "../ui/person-avatar";
-import { DetailSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -69,6 +69,73 @@ const fieldErrors: Record<FormField, string> = {
   portfolio: "This field is required.",
   consentAgreed: "You must agree to the terms to submit.",
 };
+
+function JobApplyFormSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading job posting"
+      className="max-w-xl mx-auto space-y-5"
+    >
+      <span className="sr-only">Loading job posting…</span>
+      <Skeleton className="h-7 w-16 rounded-lg md:hidden" />
+      <div>
+        <Skeleton className="h-6 w-40 rounded-full" />
+        <Skeleton className="mt-2 h-4 w-64 rounded-full" />
+      </div>
+      <Card className="p-5 sm:p-8 bg-white shadow-sm border border-slate-200/70">
+        <div className="space-y-6">
+          <div>
+            <Skeleton className="mb-3 h-3 w-36 rounded-full" />
+            <div className="space-y-3.5">
+              <div className="flex items-start gap-3.5">
+                <Skeleton className="h-20 w-20 shrink-0 rounded-full" />
+                <div className="min-w-0 space-y-1.5">
+                  <Skeleton className="h-4 w-24 rounded-full" />
+                  <Skeleton className="h-3 w-48 rounded-full" />
+                  <Skeleton className="mt-2 h-9 w-24 rounded-md" />
+                </div>
+              </div>
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i}>
+                  <Skeleton className="mb-1.5 h-3.5 w-28 rounded-full" />
+                  <Skeleton className="h-11 w-full rounded-md" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t border-slate-100" />
+          <div>
+            <Skeleton className="mb-3 h-3 w-40 rounded-full" />
+            <div className="space-y-3.5">
+              <div>
+                <Skeleton className="mb-1.5 h-3.5 w-36 rounded-full" />
+                <Skeleton className="h-11 w-full rounded-lg" />
+              </div>
+              <div>
+                <Skeleton className="mb-1.5 h-3.5 w-32 rounded-full" />
+                <Skeleton className="h-28 w-full rounded-md" />
+              </div>
+            </div>
+          </div>
+          <div className="border-t border-slate-100" />
+          <div>
+            <Skeleton className="mb-3 h-3 w-20 rounded-full" />
+            <div className="space-y-3.5">
+              <div>
+                <Skeleton className="mb-1.5 h-3.5 w-24 rounded-full" />
+                <Skeleton className="h-11 w-full rounded-lg" />
+              </div>
+              <Skeleton className="h-11 w-full rounded-md" />
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}
 
 export default function JobApplyForm() {
   const navigate = useNavigate();
@@ -478,9 +545,7 @@ export default function JobApplyForm() {
           showBackButton
           hideMobileBackButton
         >
-          <div className="max-w-xl mx-auto">
-            <DetailSkeleton blocks={2} label="Loading job posting" />
-          </div>
+          <JobApplyFormSkeleton />
         </Layout>
       );
     }

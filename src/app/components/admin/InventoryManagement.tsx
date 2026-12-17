@@ -58,7 +58,7 @@ import {
   DialogFooter,
 } from "../ui/dialog";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { useClickOutsideClose } from "../../hooks/useClickOutsideClose";
 import { ZoomSafeDropdown, ZoomSafeActionDropdown } from "../ui/zoom-safe-dropdown";
@@ -901,6 +901,58 @@ function InventoryReports() {
   );
 }
 
+// Loading placeholder for the inventory table: the real seven-column header
+// (Item, Category, Unit, Stock, Min Stock, Status, Actions), rows shaped like
+// the real ones, and the pagination strip.
+function InventoryTableSkeleton() {
+  const headers = ["w-16", "w-20", "w-12", "w-14", "w-20", "w-16", "w-16"];
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading inventory">
+      <span className="sr-only">Loading inventory…</span>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-slate-100 bg-slate-50/60 text-left">
+              {headers.map((w, i) => (
+                <th key={i} className={`px-5 py-3 ${i === 6 ? "text-right" : ""}`}>
+                  <Skeleton className={`inline-block h-3 ${w} rounded-full`} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: 8 }).map((_, row) => (
+              <tr key={row} className="border-b border-slate-50">
+                <td className="px-5 py-3">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3.5 w-32 rounded-full" />
+                    <Skeleton className="h-3 w-20 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-5 py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                <td className="px-5 py-3"><Skeleton className="h-3.5 w-12 rounded-full" /></td>
+                <td className="px-5 py-3"><Skeleton className="h-4 w-16 rounded-full" /></td>
+                <td className="px-5 py-3"><Skeleton className="h-3.5 w-10 rounded-full" /></td>
+                <td className="px-5 py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                <td className="px-5 py-3">
+                  <div className="flex items-center justify-end gap-1">
+                    {Array.from({ length: 4 }).map((__, i) => (
+                      <Skeleton key={i} className="h-8 w-8 rounded-lg" />
+                    ))}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex items-center justify-between gap-3 px-5 py-4 border-t border-slate-100">
+        <Skeleton className="h-3.5 w-36 rounded-full" />
+      </div>
+    </div>
+  );
+}
+
 export default function InventoryManagement({
   menuItems = adminMenuItems,
   title = "Inventory Management",
@@ -1346,7 +1398,7 @@ export default function InventoryManagement({
             // The local mirror paints first and the server rows replace it, so an
             // empty list is ambiguous. The skeleton claims the loading case and
             // leaves the empty state meaning what it says.
-            <TableSkeleton columns={6} />
+            <InventoryTableSkeleton />
           ) : filteredItems.length === 0 ? (
             <div className="p-10 text-center">
               <Boxes className="mx-auto h-10 w-10 text-gray-300" />

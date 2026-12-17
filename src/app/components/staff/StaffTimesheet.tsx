@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import Layout from "../Layout";
 import { Button } from "../ui/button";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { CardSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { SummaryCard } from "../ui/summary-card";
 import { useHydrating } from "../../utils/useHydrating";
 import { useAuth } from "../../contexts/AuthContext";
@@ -122,6 +122,31 @@ function StatusPill({ meta }: { meta: Pill }) {
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden />
       {meta.label}
     </span>
+  );
+}
+
+function AttendanceSummarySkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading attendance summary"
+      className="grid grid-cols-1 @min-[720px]:grid-cols-3 gap-4"
+    >
+      <span className="sr-only">Loading attendance…</span>
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div
+          key={i}
+          className="flex h-full min-h-[126px] flex-col rounded-[20px] border border-slate-200/60 bg-white p-4 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)]"
+        >
+          <Skeleton className="h-5 w-5 rounded-md" />
+          <Skeleton className="mt-3 h-3.5 w-2/3 rounded-full" />
+          <Skeleton className="mt-auto h-[22px] w-1/2 rounded-full" />
+          <Skeleton className="mt-1.5 h-3 w-4/5 rounded-full" />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -388,7 +413,7 @@ export default function StaffTimesheet() {
           </section>
 
           {/* ── ATTENDANCE SUMMARY CARDS ─────────────────────────────────── */}
-          {hydrating && <CardSkeleton cards={3} columns={3} label="Loading attendance" />}
+          {hydrating && <AttendanceSummarySkeleton />}
           <div className={hydrating ? "hidden" : "grid grid-cols-1 @min-[720px]:grid-cols-3 gap-4"}>
             <SummaryCard
               icon={Clock}

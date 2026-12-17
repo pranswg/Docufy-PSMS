@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import Layout from "../Layout";
 import { Card } from "../ui/card";
-import { DetailSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { Button } from "../ui/button";
 import { dataStore } from "../../utils/dataStore";
@@ -59,6 +59,75 @@ function SelectionDot({ active }: { active: boolean }) {
     >
       {active && <span className="size-[10px] rounded-full bg-[#1668D9]" />}
     </span>
+  );
+}
+
+// Loading placeholder laid out like the down-payment page: heading, the
+// "How you'll pay" card with two option tiles, the choice card, and the
+// highlighted summary card.
+function DownPaymentMethodSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading your order"
+      className="mx-auto max-w-3xl space-y-4"
+    >
+      <span className="sr-only">Loading your order…</span>
+
+      <div>
+        <Skeleton className="h-8 w-64 rounded-full" />
+        <Skeleton className="mt-2 h-4 w-3/4 rounded-full" />
+      </div>
+
+      <Card className="p-6 bg-white shadow-sm">
+        <Skeleton className="h-5 w-36 rounded-full" />
+        <Skeleton className="mt-2 h-3.5 w-64 rounded-full" />
+        <div className="mt-4 grid grid-cols-1 @min-[640px]:grid-cols-2 gap-3">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="rounded-xl border-2 border-gray-200 p-4">
+              <div className="flex items-start gap-3">
+                <Skeleton className="h-4 w-4 shrink-0 rounded-full" />
+                <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-28 rounded-full" />
+                  <Skeleton className="h-3 w-full rounded-full" />
+                  <Skeleton className="h-3 w-4/5 rounded-full" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="p-6 bg-white shadow-sm">
+        <Skeleton className="h-5 w-48 rounded-full" />
+        <Skeleton className="mt-2 h-3.5 w-64 rounded-full" />
+        <div className="mt-4 grid grid-cols-1 @min-[640px]:grid-cols-2 gap-3">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="rounded-xl border-2 border-gray-200 p-4">
+              <div className="flex items-start gap-3">
+                <Skeleton className="h-4 w-4 shrink-0 rounded-full" />
+                <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-28 rounded-full" />
+                  <Skeleton className="h-3 w-full rounded-full" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="p-6 bg-[#F2F7FF] border border-blue-200 rounded-lg">
+        <div className="space-y-2.5">
+          <Skeleton className="h-4 w-40 rounded-full" />
+          <Skeleton className="h-3.5 w-3/4 rounded-full" />
+          <Skeleton className="mt-2 h-11 w-full rounded-xl" />
+        </div>
+      </Card>
+    </div>
   );
 }
 
@@ -167,11 +236,7 @@ export default function DownPaymentMethod() {
       backButtonPath="/customer/dashboard"
       hideMobileBackButton
     >
-      {hydrating && (
-        <div className="mx-auto max-w-3xl">
-          <DetailSkeleton blocks={2} label="Loading your order" />
-        </div>
-      )}
+      {hydrating && <DownPaymentMethodSkeleton />}
       <div className={hydrating ? "hidden" : "max-w-3xl mx-auto space-y-4"}>
         <div>
           <h2 className="text-3xl font-semibold text-gray-900">

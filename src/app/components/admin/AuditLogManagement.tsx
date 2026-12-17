@@ -33,7 +33,7 @@ import { DateRangeFilter } from "../ui/date-range-filter";
 import { SummaryCard } from "../ui/summary-card";
 import { ZoomSafeDropdown } from "../ui/zoom-safe-dropdown";
 import { FilterLabel } from "../ui/filter-label";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import {
   Dialog,
@@ -179,6 +179,58 @@ function DetailRow({
       <span className="min-w-0 break-words text-right text-sm font-medium text-slate-800">
         {value}
       </span>
+    </div>
+  );
+}
+
+function AuditLogTableSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading activity log">
+      <span className="sr-only">Loading activity…</span>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-left">
+              {["w-20", "w-24", "w-14", "w-16", "w-16", "w-16", "w-24"].map((w, i) => (
+                <th key={i} className={`px-4 py-3 ${i === 6 ? "text-right" : ""}`}>
+                  <Skeleton className={`inline-block h-3 ${w} rounded-full`} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: 10 }).map((_, row) => (
+              <tr key={row} className="border-b border-slate-100">
+                <td className="px-4 py-3">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3.5 w-20 rounded-full" />
+                    <Skeleton className="h-3.5 w-16 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2.5">
+                    <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+                    <Skeleton className="h-4 w-24 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                <td className="px-4 py-3"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                <td className="px-4 py-3"><Skeleton className="h-4 w-20 rounded-full" /></td>
+                <td className="px-4 py-3"><Skeleton className="h-4 w-24 rounded-full" /></td>
+                <td className="px-4 py-3"><Skeleton className="ml-auto h-8 w-28 rounded-lg" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row">
+        <Skeleton className="h-4 w-40 rounded-full" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-9 w-24 rounded-md" />
+          <Skeleton className="h-9 w-9 rounded-md" />
+          <Skeleton className="h-9 w-16 rounded-md" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -421,7 +473,7 @@ export default function AuditLogManagement() {
 
         {/* Activity table — no Description column by design */}
         <Card className="overflow-hidden border-slate-200 bg-white shadow-sm">
-          {hydrating && <TableSkeleton columns={7} rows={10} />}
+          {hydrating && <AuditLogTableSkeleton />}
           {!hydrating && (
           <>
           <div className="overflow-x-auto">

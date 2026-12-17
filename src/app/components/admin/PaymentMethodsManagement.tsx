@@ -31,7 +31,7 @@ import {
   DialogFooter,
 } from "../ui/dialog";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { adminMenuItems } from "../../utils/adminMenuItems";
 import { showDbError } from "../../../lib/db/errors";
@@ -53,6 +53,48 @@ type MethodForm = {
   accountNumber: string;
   qrCode?: string;
 };
+
+// Loading placeholder for the payment-method grid: cards with the real layout
+// (QR chip + name/account + status badge, account rows, footer buttons) in the
+// same three-column grid, instead of a generic table.
+function PaymentMethodCardsSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading payment methods"
+      className="grid grid-cols-1 @min-[640px]:grid-cols-2 @min-[1100px]:grid-cols-3 gap-6"
+    >
+      <span className="sr-only">Loading payment methods…</span>
+      {Array.from({ length: 3 }).map((_, i) => (
+        <Card key={i} className="p-6 shadow-sm">
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-4 w-24 rounded-full" />
+                <Skeleton className="h-3 w-28 rounded-full" />
+              </div>
+            </div>
+            <Skeleton className="h-5 w-16 shrink-0 rounded-full" />
+          </div>
+          <div className="mb-4 space-y-2">
+            <Skeleton className="h-4 w-2/3 rounded-full" />
+            <Skeleton className="h-4 w-1/2 rounded-full" />
+          </div>
+          <div className="flex items-center justify-between gap-2 border-t pt-4">
+            <Skeleton className="h-8 w-28 rounded-lg" />
+            <div className="flex items-center gap-1">
+              <Skeleton className="h-8 w-8 rounded-lg" />
+              <Skeleton className="h-8 w-8 rounded-lg" />
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
 
 export default function PaymentMethodsManagement() {
   const [methods, setMethods] = useState<PaymentMethodType[]>([]);
@@ -207,9 +249,7 @@ export default function PaymentMethodsManagement() {
 
         {/* Method Cards */}
         {hydrating ? (
-          <Card className="p-8">
-            <TableSkeleton columns={3} rows={6} />
-          </Card>
+          <PaymentMethodCardsSkeleton />
         ) : methods.length === 0 ? (
           <Card className="p-16 text-center">
             <QrCode className="w-12 h-12 text-gray-300 mx-auto mb-3" />

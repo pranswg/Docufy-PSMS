@@ -29,7 +29,7 @@ import {
 import { toast } from "sonner";
 import Layout from "../Layout";
 import { Card } from "../ui/card";
-import { DetailSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
@@ -244,6 +244,81 @@ type PageAnalysis =
   | { status: "loading" }
   | { status: "unavailable"; message: string }
   | { status: "ready"; results: { name: string; analysis: ColorAnalysis }[] };
+
+// Loading placeholder laid out like the tracking page: back link, heading,
+// the status card with its summary strip, and the Order Details rows.
+function OrderTrackingSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading your order"
+      className="mx-auto max-w-4xl space-y-4"
+    >
+      <span className="sr-only">Loading your order…</span>
+
+      <div className="inline-flex items-center gap-1.5 py-1">
+        <Skeleton className="h-5 w-5 rounded-md" />
+        <Skeleton className="h-4 w-10 rounded-full" />
+      </div>
+
+      <header className="space-y-2">
+        <Skeleton className="h-7 w-52 rounded-full" />
+        <Skeleton className="h-4 w-64 rounded-full" />
+      </header>
+
+      <section className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/80">
+        <div className="border-l-4 border-slate-200 p-4">
+          <div className="mt-1 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-2.5 w-24 rounded-full" />
+                <Skeleton className="h-6 w-36 rounded-full" />
+              </div>
+            </div>
+            <Skeleton className="h-8 w-28 shrink-0 rounded-lg" />
+          </div>
+          <div className="mt-4 grid grid-cols-[1fr_1fr_auto] gap-3 border-t border-slate-100 pt-3">
+            <div className="space-y-1.5">
+              <Skeleton className="h-2.5 w-10 rounded-full" />
+              <Skeleton className="h-4 w-16 rounded-full" />
+            </div>
+            <div className="space-y-1.5">
+              <Skeleton className="h-2.5 w-14 rounded-full" />
+              <Skeleton className="h-4 w-20 rounded-full" />
+            </div>
+            <div className="flex flex-col items-end gap-1.5">
+              <Skeleton className="h-2.5 w-12 rounded-full" />
+              <Skeleton className="h-4 w-20 rounded-full" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-2.5">
+        <div className="flex items-end justify-between px-0.5">
+          <Skeleton className="h-5 w-32 rounded-full" />
+          <Skeleton className="h-3 w-16 rounded-full" />
+        </div>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+          >
+            <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Skeleton className="h-4 w-40 rounded-full" />
+              <Skeleton className="h-3 w-28 rounded-full" />
+            </div>
+            <Skeleton className="h-5 w-5 shrink-0 rounded-md" />
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
 
 export default function OrderTracking() {
   const hydrating = useHydrating();
@@ -791,9 +866,7 @@ export default function OrderTracking() {
       hideMobileBackButton
     >
       {hydrating ? (
-        <div className="mx-auto max-w-4xl">
-          <DetailSkeleton blocks={3} label="Loading your order" />
-        </div>
+        <OrderTrackingSkeleton />
       ) : (
       <div className="max-w-4xl mx-auto space-y-4">
         <ShopStatusBanner />

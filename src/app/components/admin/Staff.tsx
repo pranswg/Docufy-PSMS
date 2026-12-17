@@ -49,7 +49,7 @@ import {
   DialogFooter,
 } from "../ui/dialog";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { SummaryCard } from "../ui/summary-card";
 import { staffStore, type Staff } from "../../utils/staffStore";
@@ -152,6 +152,68 @@ function formatSalaryPeriodStack(start: string, end: string): { month: string; d
       : `${a.monthShort} ${a.year} - ${b.monthShort} ${b.year}`,
     dates: `${a.day} - ${b.day}`,
   };
+}
+
+// Loading placeholder for the staff directory table: the real seven-column
+// header (Staff, Email, Role, Status, Account Status, Date Added, Actions) and
+// row shapes — avatar + name/id, email with its mail icon, badges, actions.
+function StaffTableSkeleton() {
+  const headers = [
+    { w: "w-12", cls: "" },
+    { w: "w-12", cls: "" },
+    { w: "w-10", cls: "" },
+    { w: "w-14", cls: "" },
+    { w: "w-28", cls: "" },
+    { w: "w-20", cls: "" },
+    { w: "w-16", cls: "text-right" },
+  ];
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading staff" className="overflow-x-auto">
+      <span className="sr-only">Loading staff…</span>
+      <table className="w-full text-sm min-w-[820px]">
+        <thead>
+          <tr className="border-b border-gray-100 bg-gray-50/70">
+            {headers.map((col, i) => (
+              <th key={i} className={`px-5 py-3 text-left ${col.cls}`}>
+                <Skeleton className={`inline-block h-3 ${col.w} rounded-full`} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {Array.from({ length: 8 }).map((_, row) => (
+            <tr key={row}>
+              <td className="px-5 py-4">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3.5 w-28 rounded-full" />
+                    <Skeleton className="h-3 w-16 rounded-full" />
+                  </div>
+                </div>
+              </td>
+              <td className="px-5 py-4">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-3.5 w-3.5 shrink-0 rounded-md" />
+                  <Skeleton className="h-3.5 w-36 rounded-full" />
+                </div>
+              </td>
+              <td className="px-5 py-4"><Skeleton className="h-5 w-16 rounded-full" /></td>
+              <td className="px-5 py-4"><Skeleton className="h-5 w-20 rounded-full" /></td>
+              <td className="px-5 py-4"><Skeleton className="h-5 w-20 rounded-full" /></td>
+              <td className="px-5 py-4"><Skeleton className="h-3.5 w-20 rounded-full" /></td>
+              <td className="px-5 py-4">
+                <div className="flex items-center justify-end gap-1">
+                  <Skeleton className="h-8 w-8 rounded-lg" />
+                  <Skeleton className="h-8 w-8 rounded-lg" />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export default function Staff() {
@@ -737,7 +799,7 @@ export default function Staff() {
           {/* The roster paints from the local mirror first, so an empty list is
               ambiguous. The skeleton claims the loading case and leaves the
               empty state meaning what it says. */}
-          {hydrating && <TableSkeleton columns={6} rows={8} />}
+          {hydrating && <StaffTableSkeleton />}
           {!hydrating && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[820px]">

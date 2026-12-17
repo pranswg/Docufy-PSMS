@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import Layout from "../Layout";
 import { Card } from "../ui/card";
-import { CardSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -102,6 +102,81 @@ function splitLines(value: string): string[] {
 
 function textOfLines(value?: string[]): string {
   return (value ?? []).join("\n");
+}
+
+function JobPostingsSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading job postings" className="space-y-4">
+      <span className="sr-only">Loading job postings…</span>
+      {Array.from({ length: 3 }).map((_, i) => (
+        <Card key={i} className="gap-0 overflow-hidden border border-gray-100 bg-white shadow-sm">
+          <div className="p-4 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <Skeleton className="h-5 w-52 rounded-full" />
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                      <Skeleton className="h-3 w-20 rounded-full" />
+                      <Skeleton className="h-3 w-24 rounded-full" />
+                    </div>
+                  </div>
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    <Skeleton className="h-8 w-32 rounded-lg" />
+                    <Skeleton className="h-8 w-16 rounded-lg" />
+                    <Skeleton className="h-8 w-20 rounded-lg" />
+                  </div>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <Skeleton className="h-3.5 w-24 rounded-full" />
+                  <Skeleton className="h-3.5 w-28 rounded-full" />
+                  <Skeleton className="h-3.5 w-32 rounded-full" />
+                  <Skeleton className="h-3.5 w-20 rounded-full" />
+                  <Skeleton className="h-3.5 w-24 rounded-full" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="border-t border-gray-100">
+            <div className="flex w-full items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
+              <Skeleton className="h-4 w-24 rounded-full" />
+              <Skeleton className="h-4 w-4 rounded-md" />
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function ApplicantsSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading applicants" className="space-y-4">
+      <span className="sr-only">Loading applicants…</span>
+      <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="p-4 sm:p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3">
+                <Skeleton className="h-11 w-11 shrink-0 rounded-full" />
+                <div className="min-w-0">
+                  <Skeleton className="h-4 w-40 rounded-full" />
+                  <Skeleton className="mt-1.5 h-3.5 w-56 rounded-full" />
+                  <Skeleton className="mt-1.5 h-3 w-32 rounded-full" />
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                <Skeleton className="h-6 w-24 rounded-full" />
+                <Skeleton className="h-8 w-28 rounded-lg" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function JobBoardManagement() {
@@ -451,7 +526,7 @@ export default function JobBoardManagement() {
             </button>
           </div>
 
-          {hydrating && <CardSkeleton cards={3} columns={1} label="Loading job postings" />}
+          {hydrating && <JobPostingsSkeleton />}
           <div className={hydrating ? "hidden" : "space-y-4"}>
             {visibleJobs.map((job) => {
               const isExpanded = expandedJobId === job.id;
@@ -656,7 +731,7 @@ export default function JobBoardManagement() {
             </div>
           </div>
 
-          {hydrating && <CardSkeleton cards={2} columns={1} label="Loading applicants" />}
+          {hydrating && <ApplicantsSkeleton />}
           <div className={hydrating ? "hidden" : "space-y-4"}>
             {selectedJob?.applicants.length ? (
               <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white">

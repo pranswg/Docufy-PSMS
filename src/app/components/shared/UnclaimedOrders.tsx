@@ -47,7 +47,7 @@ import {
 import { formatPHDate, formatPHTime, formatPHDateTime } from "../../utils/pht";
 import { formatCurrency } from "../../utils/formatNumber";
 import { getStatusBadgeClasses } from "../../utils/orderStatusPalette";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { CopyFieldButton } from "../ui/copy-field-button";
 import { useHydrating } from "../../utils/useHydrating";
 import {
@@ -152,6 +152,56 @@ function PaymentTimelineRows({
         );
       })}
     </ul>
+  );
+}
+
+function UnclaimedOrdersTableSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading unclaimed orders">
+      <span className="sr-only">Loading unclaimed orders…</span>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="bg-[#F2F7FF] border-b border-[#1668D9]/10">
+            <tr>
+              {["w-4", "w-20", "w-16", "w-14", "w-12", "w-12", "w-16", "w-12"].map((w, i) => (
+                <th key={i} className="px-4 py-3 text-left">
+                  <Skeleton className={`h-3 ${w} rounded-full`} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="bg-white">
+            {Array.from({ length: 8 }).map((_, row) => (
+              <tr key={row} className="border-b border-gray-100 last:border-0">
+                <td className="px-4 py-3"><Skeleton className="h-4 w-4 rounded-md" /></td>
+                <td className="px-4 py-3">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-4 w-32 rounded-full" />
+                    <Skeleton className="h-3 w-36 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-3"><Skeleton className="h-3.5 w-24 rounded-full" /></td>
+                <td className="px-4 py-3">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Skeleton className="h-3 w-16 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-3"><Skeleton className="h-4 w-20 rounded-full" /></td>
+                <td className="px-4 py-3">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3 w-20 rounded-full" />
+                    <Skeleton className="h-3 w-16 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-3"><Skeleton className="h-3.5 w-28 rounded-full" /></td>
+                <td className="px-4 py-3"><Skeleton className="h-8 w-16 rounded-lg" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
@@ -311,7 +361,7 @@ export default function UnclaimedOrders({
           </Card>
 
           <Card className="overflow-hidden">
-            {hydrating && <TableSkeleton columns={8} rows={8} />}
+            {hydrating && <UnclaimedOrdersTableSkeleton />}
             {!hydrating && (
               <div className="overflow-x-auto">
                 <table className="w-full">

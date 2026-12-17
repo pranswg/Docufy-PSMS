@@ -27,7 +27,7 @@ import {
   DialogFooter,
 } from "../ui/dialog";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { adminMenuItems } from "../../utils/adminMenuItems";
 import {
@@ -140,6 +140,59 @@ function EditTargetLabel(target: EditTarget): string {
     case "photo":
       return `${SERVICE_TYPE_LABELS.photo} · ${PHOTO_SIZE_LABELS[target.size]} · ${target.field === "price" ? "Price" : "Minimum Order"}`;
   }
+}
+
+// Loading placeholder laid out like the pricing page: the four-tab strip and
+// the price card (icon chip + heading, then per-content-type tables with their
+// color rows), so the real matrix fills these boxes.
+function PricingSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading prices" className="space-y-4">
+      <span className="sr-only">Loading prices…</span>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-1">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-9 w-28 rounded-md" />
+        ))}
+      </div>
+
+      {/* Price card */}
+      <Card className="p-6">
+        <div className="mb-1 flex items-center gap-2">
+          <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
+          <Skeleton className="h-4 w-56 rounded-full" />
+        </div>
+        <Skeleton className="mb-4 ml-10 h-3.5 w-64 rounded-full" />
+
+        {Array.from({ length: 2 }).map((_, section) => (
+          <div key={section} className="mb-5 last:mb-0">
+            <Skeleton className="mb-2 h-3.5 w-32 rounded-full" />
+            <div className="overflow-hidden rounded-xl border border-gray-300">
+              <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50/70 px-4 py-3">
+                <Skeleton className="h-3 w-24 rounded-full" />
+                <div className="flex items-center gap-6">
+                  <Skeleton className="h-3 w-12 rounded-full" />
+                  <Skeleton className="h-3 w-12 rounded-full" />
+                  <Skeleton className="h-3 w-12 rounded-full" />
+                </div>
+              </div>
+              {Array.from({ length: 3 }).map((_, row) => (
+                <div key={row} className="flex items-center justify-between border-b border-gray-100 px-4 py-3 last:border-0">
+                  <Skeleton className="h-3.5 w-28 rounded-full" />
+                  <div className="flex items-center gap-6">
+                    <Skeleton className="h-3.5 w-14 rounded-full" />
+                    <Skeleton className="h-3.5 w-14 rounded-full" />
+                    <Skeleton className="h-3.5 w-14 rounded-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
 }
 
 export default function PricingManagement() {
@@ -501,7 +554,7 @@ export default function PricingManagement() {
           </Button>
         </div>
 
-        {hydrating && <TableSkeleton columns={4} rows={6} />}
+        {hydrating && <PricingSkeleton />}
         <div className={hydrating ? "hidden" : undefined}>
         <Tabs defaultValue="document">
           <TabsList className="w-full sm:w-auto flex-wrap h-auto gap-1">

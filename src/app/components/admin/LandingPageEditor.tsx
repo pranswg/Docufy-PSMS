@@ -37,7 +37,7 @@ import {
 import { useLogo } from "../../hooks/useLogo";
 import { logoStore } from "../../utils/logoStore";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { DetailSkeleton } from "../ui/card-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 
 const sectionCards = [
@@ -101,6 +101,100 @@ function Field({
         />
       )}
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
+  );
+}
+
+function EditorCardSkeleton({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border border-slate-100 bg-white p-4">
+      <Skeleton className="h-5 w-28 rounded-full" />
+      <Skeleton className="mb-3 mt-1.5 h-3.5 w-56 rounded-full" />
+      <div className="mt-1 space-y-4">{children}</div>
+    </div>
+  );
+}
+
+function LandingPageEditorSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading landing page content"
+      className="grid grid-cols-1 lg:grid-cols-4 gap-5"
+    >
+      <span className="sr-only">Loading landing page content…</span>
+      <Card className="hidden lg:flex flex-col gap-1 p-3 bg-white self-start">
+        <Skeleton className="mx-3 mb-1 mt-1 h-3 w-20 rounded-full" />
+        {Array.from({ length: 7 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-2.5 px-3 py-2">
+            <Skeleton className="h-4 w-4 rounded-md" />
+            <Skeleton className="h-4 w-24 rounded-full" />
+          </div>
+        ))}
+      </Card>
+      <div className="lg:col-span-3 space-y-5">
+        <EditorCardSkeleton>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-slate-100 p-4">
+            <Skeleton className="h-16 w-16 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Skeleton className="h-4 w-36 rounded-full" />
+              <Skeleton className="h-3 w-64 rounded-full" />
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Skeleton className="h-11 w-full sm:h-10 sm:w-36 rounded-md" />
+            <Skeleton className="h-11 w-full sm:h-10 sm:w-32 rounded-md" />
+          </div>
+        </EditorCardSkeleton>
+
+        <EditorCardSkeleton>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-slate-100 p-4">
+            <Skeleton className="h-16 w-28 shrink-0 rounded-lg" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Skeleton className="h-4 w-36 rounded-full" />
+              <Skeleton className="h-3 w-64 rounded-full" />
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Skeleton className="h-11 w-full sm:h-10 sm:w-36 rounded-md" />
+            <Skeleton className="h-11 w-full sm:h-10 sm:w-28 rounded-md" />
+          </div>
+        </EditorCardSkeleton>
+
+        <EditorCardSkeleton>
+          {[0, 1].map((i) => (
+            <div key={i}>
+              <Skeleton className="h-3.5 w-24 rounded-full" />
+              <Skeleton className="mt-1.5 h-10 w-full rounded-md" />
+            </div>
+          ))}
+          <div>
+            <Skeleton className="h-3.5 w-28 rounded-full" />
+            <Skeleton className="mt-1.5 h-24 w-full rounded-md" />
+          </div>
+        </EditorCardSkeleton>
+
+        <EditorCardSkeleton>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-lg border border-slate-100 p-3 space-y-3">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-6 w-6 shrink-0 rounded-full" />
+                <Skeleton className="h-4 w-24 rounded-full" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[0, 1].map((j) => (
+                  <div key={j}>
+                    <Skeleton className="h-3.5 w-24 rounded-full" />
+                    <Skeleton className="mt-1.5 h-10 w-full rounded-md" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </EditorCardSkeleton>
+      </div>
     </div>
   );
 }
@@ -310,7 +404,7 @@ export default function LandingPageEditor() {
           </div>
         </div>
 
-        {hydrating && <DetailSkeleton blocks={3} label="Loading landing page content" />}
+        {hydrating && <LandingPageEditorSkeleton />}
         <div className={hydrating ? "hidden" : "grid grid-cols-1 lg:grid-cols-4 gap-5"}>
           {/* Section nav (desktop) */}
           <Card className="hidden lg:flex flex-col gap-1 p-3 bg-white self-start sticky top-6">

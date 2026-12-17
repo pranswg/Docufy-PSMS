@@ -39,7 +39,7 @@ import {
   openApplicationPortfolio,
   ApplicationType,
 } from '../../utils/applicationsStore';
-import { CardSkeleton } from '../ui/card-skeleton';
+import { Skeleton } from '../ui/skeleton';
 import { useHydrating } from '../../utils/useHydrating';
 import { jobsStore, type JobType } from '../../utils/jobsStore';
 import { applicationStatusStyle } from '../../utils/applicationStatus';
@@ -57,6 +57,70 @@ const menuItems = [
 // in the reader's locale, so only the time is reused from it.
 function appliedTime(value: string): string {
   return value.length > 11 ? value.slice(11).trim() : "";
+}
+
+function JobListingsSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading job listings" className="space-y-3">
+      <span className="sr-only">Loading job listings…</span>
+      {Array.from({ length: 3 }).map((_, i) => (
+        <Card key={i} className="gap-0 overflow-hidden border border-gray-100 bg-white shadow-sm">
+          <div className="p-4 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <Skeleton className="h-5 w-48 rounded-full" />
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                      <Skeleton className="h-3 w-20 rounded-full" />
+                      <Skeleton className="h-3 w-24 rounded-full" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-8 w-20 shrink-0 rounded-lg" />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <Skeleton className="h-3.5 w-24 rounded-full" />
+                  <Skeleton className="h-3.5 w-28 rounded-full" />
+                  <Skeleton className="h-3.5 w-32 rounded-full" />
+                  <Skeleton className="h-3.5 w-20 rounded-full" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function ApplicationsSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading your applications" className="space-y-3">
+      <span className="sr-only">Loading your applications…</span>
+      {Array.from({ length: 2 }).map((_, i) => (
+        <Card key={i} className="gap-0 overflow-hidden border border-gray-100 bg-white shadow-sm">
+          <div className="p-4 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-start gap-3 sm:gap-4">
+                <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
+                <div className="min-w-0">
+                  <Skeleton className="h-5 w-44 rounded-full" />
+                  <Skeleton className="mt-2 h-3.5 w-56 rounded-full" />
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Skeleton className="h-5 w-24 rounded-full" />
+                    <Skeleton className="h-3 w-20 rounded-full" />
+                  </div>
+                </div>
+              </div>
+              <Skeleton className="h-9 w-32 shrink-0 rounded-lg" />
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
 }
 
 export default function JobBoard() {
@@ -190,7 +254,7 @@ export default function JobBoard() {
         {/* -- JOB LISTINGS -- */}
         {tab === 'listings' && (
           <>
-          {hydrating && <CardSkeleton cards={3} columns={1} label="Loading job listings" />}
+          {hydrating && <JobListingsSkeleton />}
           <div className={hydrating ? "hidden" : "space-y-3"}>
             {jobs.length === 0 ? (
               <Card className="border border-gray-100 bg-white p-16 text-center shadow-sm">
@@ -358,7 +422,7 @@ export default function JobBoard() {
         {/* -- MY APPLICATIONS -- */}
         {tab === 'applications' && (
           <>
-          {hydrating && <CardSkeleton cards={2} columns={1} label="Loading your applications" />}
+          {hydrating && <ApplicationsSkeleton />}
           <div className={hydrating ? "hidden" : "space-y-3"}>
             {applications.length === 0 ? (
               <Card className="p-16 bg-white shadow-sm text-center border border-gray-100">

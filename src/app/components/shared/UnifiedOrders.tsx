@@ -67,7 +67,7 @@ import { ReportExportButton } from "../ui/report-export-dialog";
 import type { ReportSpec } from "../../utils/reportDocument";
 import { FileAttachments } from "../ui/file-attachments";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { CopyFieldButton } from "../ui/copy-field-button";
 import { useHydrating } from "../../utils/useHydrating";
 import { generateReceiptData } from "../../utils/invoiceUtils";
@@ -423,6 +423,57 @@ interface UnifiedOrdersProps {
     icon: React.ReactNode;
   }>;
   userRole: "admin" | "staff";
+}
+
+// Loading placeholder for the orders table card: the real blue header row and
+// each row's shapes (two-line customer, clock pill, status/source badges,
+// total + balance pair, Details button) so rows land where the bars sit.
+function OrdersTableSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading orders">
+      <span className="sr-only">Loading orders…</span>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="bg-[#F2F7FF] border-b border-[#1668D9]/10">
+            <tr>
+              {["w-6", "w-20", "w-12", "w-12", "w-16", "w-14", "w-24", "w-14"].map((w, i) => (
+                <th key={i} className="px-4 py-3 text-left">
+                  <Skeleton className={`h-3 ${w} rounded-full`} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="bg-white">
+            {Array.from({ length: 10 }).map((_, row) => (
+              <tr key={row} className="border-b border-gray-100">
+                <td className="px-4 py-4"><Skeleton className="h-4 w-5 rounded-md" /></td>
+                <td className="px-4 py-4">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-4 w-28 rounded-full" />
+                    <Skeleton className="h-3 w-20 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-4"><Skeleton className="h-3.5 w-16 rounded-full" /></td>
+                <td className="px-4 py-4"><Skeleton className="h-6 w-20 rounded-lg" /></td>
+                <td className="px-4 py-4"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                <td className="px-4 py-4"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                <td className="px-4 py-4">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-4 w-16 rounded-full" />
+                    <Skeleton className="h-3 w-20 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-4"><Skeleton className="h-8 w-[68px] rounded-lg" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex items-center justify-between px-5 py-4 border-t border-gray-100">
+        <Skeleton className="h-3.5 w-40 rounded-full" />
+      </div>
+    </div>
+  );
 }
 
 export default function UnifiedOrders({ menuItems, userRole }: UnifiedOrdersProps) {
@@ -1475,7 +1526,7 @@ export default function UnifiedOrders({ menuItems, userRole }: UnifiedOrdersProp
         {/* Table */}
         <Card className="overflow-hidden">
           {hydrating ? (
-            <TableSkeleton columns={8} rows={10} />
+            <OrdersTableSkeleton />
           ) : (
           <>
           <div className="overflow-x-auto">

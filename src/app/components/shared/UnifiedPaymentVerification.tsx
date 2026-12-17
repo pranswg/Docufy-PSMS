@@ -40,9 +40,9 @@ import {
   DialogFooter,
 } from "../ui/dialog";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { TableSkeleton } from "../ui/table-skeleton";
 import { ReportExportButton } from "../ui/report-export-dialog";
 import type { ReportSpec } from "../../utils/reportDocument";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { dataStore } from "../../utils/dataStore";
 import { notificationStore } from "../../utils/notificationStore";
@@ -323,6 +323,66 @@ function generatePaymentsFromOrders(): PaymentType[] {
 interface UnifiedPaymentVerificationProps {
   menuItems: any[];
   userRole: 'admin' | 'staff';
+}
+
+// Loading placeholder for the payments table card: the real blue header row
+// and each row's shapes (status circle, avatar + customer lines, type/method
+// pills, amount + deadline pairs, status badge, View button).
+function PaymentsTableSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading payments">
+      <span className="sr-only">Loading payments…</span>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left">
+          <thead className="bg-[#F2F7FF] border-b border-[#1668D9]/10">
+            <tr>
+              {["w-8", "w-20", "w-20", "w-20", "w-14", "w-16", "w-20", "w-12"].map((w, i) => (
+                <th key={i} className={`px-4 py-3 ${i === 7 ? "text-right" : ""}`}>
+                  <Skeleton className={`inline-block h-3 ${w} rounded-full`} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-100">
+            {Array.from({ length: 10 }).map((_, row) => (
+              <tr key={row}>
+                <td className="px-4 py-3 align-top"><Skeleton className="h-7 w-7 rounded-full" /></td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2.5">
+                    <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+                    <div className="space-y-1.5">
+                      <Skeleton className="h-3.5 w-28 rounded-full" />
+                      <Skeleton className="h-3 w-20 rounded-full" />
+                      <Skeleton className="h-2.5 w-24 rounded-full" />
+                    </div>
+                  </div>
+                </td>
+                <td className="px-4 py-3"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                <td className="px-4 py-3"><Skeleton className="h-4 w-20 rounded-full" /></td>
+                <td className="px-4 py-3">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-4 w-16 rounded-full" />
+                    <Skeleton className="h-3 w-24 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-3">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3.5 w-24 rounded-full" />
+                    <Skeleton className="h-3 w-20 rounded-full" />
+                  </div>
+                </td>
+                <td className="px-4 py-3"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                <td className="px-4 py-3 text-right"><Skeleton className="ml-auto h-8 w-[68px] rounded-lg" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex items-center justify-between px-5 py-4 border-t border-gray-100">
+        <Skeleton className="h-3.5 w-40 rounded-full" />
+      </div>
+    </div>
+  );
 }
 
 export default function UnifiedPaymentVerification({ menuItems, userRole }: UnifiedPaymentVerificationProps) {
@@ -1116,7 +1176,7 @@ export default function UnifiedPaymentVerification({ menuItems, userRole }: Unif
         {/* Payments Table */}
         <Card className="flex-1 border border-gray-200/80 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col">
           {hydrating ? (
-            <TableSkeleton columns={8} rows={10} />
+            <PaymentsTableSkeleton />
           ) : (
           <>
           <div className="overflow-x-auto">

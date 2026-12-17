@@ -30,7 +30,7 @@ import { useUnclaimedOffenses } from "../../utils/useUnclaimedOffenses";
 import { getStatusBadgeClasses } from "../../utils/orderStatusPalette";
 import { paymentContinuationPath } from "../../utils/paymentContinuation";
 import { formatPHDate, formatPHTime } from "../../utils/pht";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 
 const menuItems = [
@@ -55,6 +55,60 @@ const menuItems = [
     icon: <Briefcase className="w-5 h-5" />,
   },
 ];
+
+// Loading placeholder for the My Orders table card: the real blue header row
+// (7 columns, the last four desktop-only) and row shapes — order id, document
+// name with its eye icon, status badge, pages, total, date, time — plus the
+// pagination strip.
+function CustomerOrdersSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Loading your orders">
+      <span className="sr-only">Loading your orders…</span>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="bg-[#F2F7FF] border-b border-[#1668D9]/10">
+            <tr>
+              {[
+                { w: "w-20", cls: "" },
+                { w: "w-20", cls: "" },
+                { w: "w-16", cls: "" },
+                { w: "w-12", cls: "hidden sm:table-cell" },
+                { w: "w-12", cls: "hidden sm:table-cell" },
+                { w: "w-12", cls: "hidden sm:table-cell" },
+                { w: "w-12", cls: "hidden sm:table-cell" },
+              ].map((col, i) => (
+                <th key={i} className={`whitespace-nowrap px-4 py-2.5 text-left ${col.cls}`}>
+                  <Skeleton className={`h-3 ${col.w} rounded-full`} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: 10 }).map((_, row) => (
+              <tr key={row} className="border-b border-gray-100">
+                <td className="py-4 px-4"><Skeleton className="h-4 w-24 rounded-full" /></td>
+                <td className="py-4 px-4">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-5 w-5 rounded-md shrink-0" />
+                    <Skeleton className="h-4 w-28 rounded-full" />
+                  </div>
+                </td>
+                <td className="py-4 px-4"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                <td className="hidden sm:table-cell py-4 px-4"><Skeleton className="h-4 w-8 rounded-full" /></td>
+                <td className="hidden sm:table-cell py-4 px-4"><Skeleton className="h-4 w-14 rounded-full" /></td>
+                <td className="hidden sm:table-cell py-4 px-4"><Skeleton className="h-4 w-20 rounded-full" /></td>
+                <td className="hidden sm:table-cell py-4 px-4"><Skeleton className="h-4 w-16 rounded-full" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-gray-100 bg-white px-4 sm:px-5 py-4">
+        <Skeleton className="h-3.5 w-40 rounded-full" />
+      </div>
+    </div>
+  );
+}
 
 export default function CustomerOrders() {
   const navigate = useNavigate();
@@ -305,7 +359,7 @@ export default function CustomerOrders() {
           {/* The list paints from the local mirror first, so an empty table is
               ambiguous. The skeleton claims the loading case and leaves the
               empty state meaning what it says. */}
-          {hydrating && <TableSkeleton columns={7} rows={10} />}
+          {hydrating && <CustomerOrdersSkeleton />}
           {!hydrating && (
           <>
           <div className="overflow-x-auto">

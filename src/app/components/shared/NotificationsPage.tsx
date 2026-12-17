@@ -25,7 +25,7 @@ import { toast } from "sonner";
 import Layout from "../Layout";
 import { Button } from "../ui/button";
 import { ConfirmationDialog } from "../ui/confirmation-dialog";
-import { TableSkeleton } from "../ui/table-skeleton";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { useAuth } from "../../contexts/AuthContext";
 import { useNavigate } from "react-router";
@@ -193,6 +193,45 @@ const FILTER_EMPTY_TEXT: Record<FilterKey, string> = {
   orders: "No order updates",
   inventory: "No inventory alerts",
 };
+
+function NotificationFeedSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading notifications"
+      className="overflow-hidden rounded-2xl border border-gray-100 bg-white"
+    >
+      <span className="sr-only">Loading notifications…</span>
+      <div className="px-4 sm:px-5 pt-4 pb-2.5 border-b border-gray-100">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-3 w-16 rounded-full" />
+          <span className="flex-1 h-px bg-gray-100" />
+        </div>
+      </div>
+      <div className="divide-y divide-gray-50">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex items-start gap-3 px-3.5 sm:px-5 py-3">
+            <Skeleton className="mt-0.5 h-8 w-8 shrink-0 rounded-lg" />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="h-3.5 w-14 rounded-full" />
+                <Skeleton className="h-2.5 w-16 rounded-full" />
+              </div>
+              <Skeleton className="mt-1.5 h-4 w-3/4 rounded-full" />
+              <Skeleton className="mt-1.5 h-3.5 w-full rounded-full" />
+              <Skeleton className="mt-2 h-3 w-12 rounded-full" />
+            </div>
+            <div className="flex flex-col items-end gap-1.5 flex-shrink-0 mt-1">
+              <Skeleton className="h-2 w-2 rounded-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function NotificationsPage() {
   const hydrating = useHydrating();
@@ -619,9 +658,7 @@ export default function NotificationsPage() {
 
         {/* Unified feed */}
         {hydrating ? (
-          <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
-            <TableSkeleton columns={2} rows={5} />
-          </div>
+          <NotificationFeedSkeleton />
         ) : feed.length === 0 ? (
           <div className="rounded-2xl border border-gray-100 bg-white py-14 px-6 text-center">
             <div className="w-12 h-12 bg-[#F2F7FF] rounded-2xl flex items-center justify-center mx-auto mb-3">
