@@ -29,6 +29,17 @@
   }
 }
 
+/* Shimmer sweep for skeleton placeholders (ui/skeleton.tsx): a light band
+   scrolls across the bar so loading reads as activity instead of a flicker. */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 /* ── Reduced motion ────────────────────────────────────────────────────────
    The app leans on animation for feedback (drawers, dialogs, step transitions,
    the hydrating sweep, pulse dots). Nothing here is essential, so an OS-level

@@ -38,9 +38,9 @@ import {
 import Layout from "../Layout";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
-import { CardSkeleton, DetailSkeleton } from "../ui/card-skeleton";
 import { ReportExportButton } from "../ui/report-export-dialog";
 import type { ReportSpec } from "../../utils/reportDocument";
+import { Skeleton } from "../ui/skeleton";
 import { useHydrating } from "../../utils/useHydrating";
 import { useClickOutsideClose } from "../../hooks/useClickOutsideClose";
 import { DateRangeFilter } from "../ui/date-range-filter";
@@ -1149,6 +1149,186 @@ function ServicesTab({
   );
 }
 
+// ─── Loading placeholders ─────────────────────────────────────────────────────
+// One skeleton per tab, laid out like the real tab: the four KPI cards, the
+// two-thirds chart beside the inventory rail, so data arriving fills the
+// placeholders in place instead of redrawing the page.
+
+function SummaryCardSkeleton() {
+  return (
+    <div className="flex h-full flex-col rounded-[20px] border border-slate-200/60 bg-white p-4 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)]">
+      <Skeleton className="h-5 w-5 rounded-md" />
+      <Skeleton className="mt-3 h-[17px] w-2/3 rounded-full" />
+      <Skeleton className="mt-auto h-[22px] w-1/2 rounded-full" />
+      <Skeleton className="mt-1.5 h-[14px] w-4/5 rounded-full" />
+    </div>
+  );
+}
+
+function SectionCardSkeleton({
+  headerRight,
+  children,
+}: {
+  headerRight?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex h-full flex-col rounded-2xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
+        <div className="min-w-0">
+          <Skeleton className="h-[19px] w-36 rounded-full" />
+          <Skeleton className="mt-1 h-[15px] w-48 rounded-full" />
+        </div>
+        {headerRight}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col px-5 pb-5">{children}</div>
+    </div>
+  );
+}
+
+function OverviewSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading dashboard"
+      className="space-y-5"
+    >
+      <span className="sr-only">Loading dashboard…</span>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 @min-[1040px]:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <SummaryCardSkeleton key={i} />
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          <SectionCardSkeleton headerRight={<Skeleton className="h-10 w-32 rounded-xl" />}>
+            <Skeleton className="h-[260px] w-full rounded-xl sm:h-[340px]" />
+          </SectionCardSkeleton>
+        </div>
+        <div className="min-w-0 lg:col-span-1">
+          <SectionCardSkeleton
+            headerRight={
+              <div className="flex w-full items-center gap-2 sm:w-auto">
+                <Skeleton className="h-5 w-28 rounded-full" />
+                <Skeleton className="ml-auto h-4 w-24 rounded-full sm:ml-0" />
+              </div>
+            }
+          >
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex flex-1 items-center justify-between rounded-xl border border-slate-200/60 bg-slate-50/70 px-3.5 py-2.5"
+                >
+                  <Skeleton className="h-3 w-20 rounded-full" />
+                  <Skeleton className="h-6 w-8 rounded-md" />
+                </div>
+              ))}
+            </div>
+          </SectionCardSkeleton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ServicesSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading services"
+      className="space-y-5"
+    >
+      <span className="sr-only">Loading services…</span>
+
+      {/* Page header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="h-9 w-9 rounded-xl" />
+            <Skeleton className="h-7 w-32 rounded-full" />
+          </div>
+          <Skeleton className="mt-1.5 h-4 w-64 rounded-full" />
+        </div>
+        <Skeleton className="h-[38px] w-32 rounded-lg" />
+      </div>
+
+      {/* Summary cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 @min-[1100px]:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <SummaryCardSkeleton key={i} />
+        ))}
+      </div>
+
+      {/* Service Performance + Revenue by Service */}
+      <div className="grid grid-cols-1 gap-4 @min-[900px]:grid-cols-3">
+        <div className="lg:col-span-2">
+          <SectionCardSkeleton>
+            <div className="flex gap-4 border-b border-slate-100 pb-2">
+              {["w-24", "w-14", "w-16", "w-14", "w-12", "w-12"].map((w, i) => (
+                <Skeleton key={i} className={`h-3 ${w} rounded-full`} />
+              ))}
+            </div>
+            {Array.from({ length: 4 }).map((_, row) => (
+              <div key={row} className="flex items-center gap-4 border-b border-slate-100 py-3 last:border-0">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
+                  <Skeleton className="h-3.5 w-32 rounded-full" />
+                </div>
+                <Skeleton className="h-3.5 w-10 rounded-full" />
+                <Skeleton className="h-3.5 w-16 rounded-full" />
+                <Skeleton className="h-3.5 w-20 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-4 w-4 rounded-md" />
+              </div>
+            ))}
+          </SectionCardSkeleton>
+        </div>
+        <div className="lg:col-span-1">
+          <SectionCardSkeleton>
+            <div className="flex justify-center py-2">
+              <Skeleton className="h-44 w-44 rounded-full" />
+            </div>
+            <div className="mt-5 space-y-2.5">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <Skeleton className="h-2.5 w-2.5 shrink-0 rounded-sm" />
+                  <div className="flex-1 space-y-1">
+                    <Skeleton className="h-3.5 w-full rounded-full" />
+                    <Skeleton className="h-3 w-10 rounded-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </SectionCardSkeleton>
+        </div>
+      </div>
+
+      {/* Manage Services */}
+      <SectionCardSkeleton>
+        {Array.from({ length: 5 }).map((_, row) => (
+          <div key={row} className="flex items-center gap-4 border-b border-slate-100 py-3 last:border-0">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
+              <Skeleton className="h-3.5 w-32 rounded-full" />
+            </div>
+            <Skeleton className="h-3.5 w-48 rounded-full" />
+            <Skeleton className="h-3.5 w-20 rounded-full" />
+            <Skeleton className="h-5 w-16 rounded-full" />
+            <Skeleton className="h-8 w-20 rounded-lg" />
+          </div>
+        ))}
+      </SectionCardSkeleton>
+    </div>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 interface AdminDashboardProps {
   menuItems?: any[];
@@ -1345,10 +1525,11 @@ export default function AdminDashboard({
 
         {/* Tab content */}
         {hydrating ? (
-          <div className="space-y-4">
-            <CardSkeleton cards={4} columns={3} label="Loading dashboard" />
-            <DetailSkeleton blocks={2} />
-          </div>
+          activeTab === "Services" && role === "admin" ? (
+            <ServicesSkeleton />
+          ) : (
+            <OverviewSkeleton />
+          )
         ) : activeTab === "Services" && role === "admin" ? (
           <ServicesTab navigate={navigate} orders={dashboardOrders} />
         ) : (

@@ -1668,3 +1668,13 @@ New entries are added at the bottom, below the most recent one, so the log reads
 - Excluded from this commit: `supabase/.temp/cli-latest` (Supabase CLI bookkeeping) and the untracked `mockups/admin-confirm-pricing.html` / `.png`, which belong to another change.
 - Not promoted to `deployment` — this push is `frontend-dev` only, as asked.
 - Typecheck and production build pass. The orientation window was verified in a desktop-width dev harness (temporary route, since removed) at 1440x900 and 480x900: a real portrait PDF was produced end to end, Cancel closes only that window and leaves the export window open, and Enter fires the focused window's own primary action, so stacked windows cannot double-download. The report pages themselves are code-verified — no staff or admin credentials exist in this environment.
+
+## 2026-12-17 - Prans (2:57 PM PHT)
+
+- Rebuilt the Admin Dashboard loading skeleton so the placeholders sit where the real cards will appear, and gave skeleton placeholders a shimmer sweep.
+- Admin Dashboard Overview skeleton now mirrors the real tab: four summary cards in the same two-column/four-column grid, the two-thirds Sales Trend card with its date-button placeholder, and the one-third Inventory Snapshot rail with three stat rows.
+- Admin Dashboard Services skeleton mirrors that tab too: its header, four summary cards, the Service Performance table beside the Revenue by Service donut, and the Manage Services table.
+- The visible "Loading…" banner is gone from the dashboard skeleton (the real page has no such banner); a screen-reader-only status label still announces loading.
+- Skeleton placeholders now shimmer: a light band sweeps left to right across the bar instead of a flat blink, and falls back to a still bar when the system asks for reduced motion.
+- Pushed to `frontend-dev` only; `deployment` was not updated.
+- Typecheck and production build pass. Hydration is fast, so the loading state was not eyeballed in a browser.
